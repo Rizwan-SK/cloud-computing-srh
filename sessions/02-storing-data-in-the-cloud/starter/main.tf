@@ -106,16 +106,16 @@ resource "google_bigquery_table" "schedules" {
   clustering = ["carrier_code"]
 
   schema = jsonencode([
-    { name = "schedule_id",       type = "STRING",   mode = "NULLABLE" },
-    { name = "mode",              type = "STRING",   mode = "NULLABLE" },
-    { name = "carrier_code",      type = "STRING",   mode = "NULLABLE" },
-    { name = "origin",            type = "STRING",   mode = "NULLABLE" },
-    { name = "destination",       type = "STRING",   mode = "NULLABLE" },
-    { name = "trade_lane",        type = "STRING",   mode = "NULLABLE" },
-    { name = "vessel_or_flight",  type = "STRING",   mode = "NULLABLE" },
+    { name = "schedule_id", type = "STRING", mode = "NULLABLE" },
+    { name = "mode", type = "STRING", mode = "NULLABLE" },
+    { name = "carrier_code", type = "STRING", mode = "NULLABLE" },
+    { name = "origin", type = "STRING", mode = "NULLABLE" },
+    { name = "destination", type = "STRING", mode = "NULLABLE" },
+    { name = "trade_lane", type = "STRING", mode = "NULLABLE" },
+    { name = "vessel_or_flight", type = "STRING", mode = "NULLABLE" },
     { name = "planned_departure", type = "DATETIME", mode = "NULLABLE" },
-    { name = "planned_arrival",   type = "DATETIME", mode = "NULLABLE" },
-    { name = "actual_departure",  type = "DATETIME", mode = "NULLABLE" },
-    { name = "actual_arrival",    type = "DATETIME", mode = "NULLABLE" }
+    { name = "planned_arrival", type = "DATETIME", mode = "NULLABLE" },
+    { name = "actual_departure", type = "DATETIME", mode = "NULLABLE" },
+    { name = "actual_arrival", type = "DATETIME", mode = "NULLABLE" }
   ])
 }

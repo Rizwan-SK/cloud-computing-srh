@@ -8,11 +8,11 @@ terraform {
     }
   }
 
-   
-   backend "gcs" {
-     bucket = "neelabucket-2026"
-     prefix = "session-01"
-   }
+
+  backend "gcs" {
+    bucket = "neelabucket-2026"
+    prefix = "session-01"
+  }
 }
 
 provider "google" {
