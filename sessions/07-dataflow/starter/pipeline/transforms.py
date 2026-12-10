@@ -24,7 +24,6 @@ def parse_event(raw):
     """Turn one raw message into an event dict, or None if it's unusable.
 
     `raw` is bytes or str: one JSON object, as the generator sends it.
-
     TODO 1: return None, instead of raising, when
       - the message isn't valid JSON, or isn't a JSON object
       - any field in REQUIRED is missing or empty
@@ -34,9 +33,31 @@ def parse_event(raw):
     A pipeline that raises on one bad message retries it for ever and stops
     making progress, so bad messages are dropped here instead.
     """
+
     if isinstance(raw, bytes):
         raw = raw.decode("utf-8", errors="replace")
-    return json.loads(raw)
+
+    # 1. Not valid JSON -> drop
+    try:
+        event = json.loads(raw)
+    except (json.JSONDecodeError, TypeError):
+        return None
+
+    # 2. Valid JSON but not an object (list, string, number, null) -> drop
+    if not isinstance(event, dict):
+        return None
+
+    # 3. Any required field missing or empty -> drop
+    for field in REQUIRED:
+        value = event.get(field)
+        if value is None or (isinstance(value, str) and not value.strip()):
+            return None
+
+    # 4. Unknown event type -> drop
+    if event["event_type"] not in KNOWN_EVENT_TYPES:
+        return None
+
+    return event
 
 
 def event_timestamp(event):
@@ -49,7 +70,10 @@ def event_timestamp(event):
     Beam windows by whatever this returns. Returning the time now would window
     by processing time: when the event reached you, not when the ship left.
     """
-    return datetime.now().timestamp()
+    dt = datetime.fromisoformat(event["event_time"])
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.timestamp()
 
 
 def dedupe_key(event):
@@ -61,8 +85,7 @@ def dedupe_key(event):
     The generator resends some events, like a carrier retrying a delivery.
     The pipeline keeps the first event it sees for each key and drops the rest.
     """
-    return event["shipment_id"]
-
+    return event["event_id"]
 
 def to_live_row(event):
     """One row of the live_events table."""
