@@ -11,7 +11,10 @@ import os
 from flask import Flask, jsonify, request
 
 PROJECT_ID = os.environ.get("GOOGLE_CLOUD_PROJECT")  # set by App Engine
-TOPIC = os.environ.get("PUBSUB_TOPIC", "air-events")
+TOPICS = {
+    "AIR": os.environ.get("PUBSUB_TOPIC", "air-events"),
+    "OCEAN": os.environ.get("PUBSUB_TOPIC_OCEAN", "ocean-events"),
+}
 REQUIRED_FIELDS = ("event_id", "shipment_id", "event_type", "mode")
 
 app = Flask(__name__)
@@ -45,15 +48,12 @@ def receive_event():
     if missing:
         return jsonify(error=f"missing fields: {', '.join(missing)}"), 400
 
-    # TODO (step 3): ocean events belong on Kafka, not here. Return a 400 with
-    # a clear error if event["mode"] isn't "AIR".
-        # Ocean events belong on Kafka, not here.
-    if event["mode"] != "AIR":
-        return jsonify(
-            error=f"unsupported mode '{event['mode']}': only AIR events are accepted here; ocean events belong on Kafka"
-        ), 400
+    topic = TOPICS.get(str(event["mode"]).upper())
+    if topic is None:
+        return jsonify(error=f"unsupported mode '{event['mode']}': expected AIR or OCEAN"), 400
+
     client = publisher()
-    topic_path = client.topic_path(PROJECT_ID, TOPIC)
+    topic_path = client.topic_path(PROJECT_ID, topic)
     key = event["shipment_id"]
     try:
         future = client.publish(

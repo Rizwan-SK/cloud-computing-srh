@@ -102,7 +102,11 @@ resource "google_bigquery_table" "air_events_raw" {
 # A BigQuery subscription: Pub/Sub writes every message straight into the
 # table. No pipeline code at all.
 resource "google_pubsub_subscription" "to_bigquery" {
-  name  = "air-events-to-bigquery"
+  name = "air-events-to-bigquery"
+  dead_letter_policy {
+    dead_letter_topic     = google_pubsub_topic.dead_letter.id
+    max_delivery_attempts = 5
+  }
   topic = google_pubsub_topic.air_events.id
 
   bigquery_config {
@@ -169,4 +173,10 @@ resource "google_project_iam_member" "build_as_appengine" {
   role       = "roles/cloudbuild.builds.builder"
   member     = local.appengine_sa
   depends_on = [google_project_service.services]
+}
+
+resource "google_pubsub_subscription_iam_member" "dlq_sub_bq" {
+  subscription = google_pubsub_subscription.to_bigquery.name
+  role         = "roles/pubsub.subscriber"
+  member       = local.pubsub_agent
 }
