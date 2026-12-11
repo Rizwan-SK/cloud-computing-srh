@@ -5,7 +5,7 @@ locals {
   }
 
   # The subscription your Dataflow pipeline reads air events from (session 7).
-  subscription = "air-events-dataflow"
+  subscription = "air-events-to-bigquery"
 }
 
 data "google_project" "this" {}
