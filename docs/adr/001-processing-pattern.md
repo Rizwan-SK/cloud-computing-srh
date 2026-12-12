@@ -55,3 +55,29 @@ Compared with the reference platform:
 | **Total** | **about $1 to $3**, fits the $50 budget |
 
 Prices from Google Cloud pricing pages for BigQuery and Pub/Sub, to be checked for europe-west3 in the pricing calculator. This is an estimate. The main risk is dashboard query volume, so the live table is partitioned by event time and the Ops view reads a small summary view. The crossed-out Kafka, Dataflow streaming and Dataproc would each bill hourly and could exceed the budget alone.
+
+## Implementation status (12 December 2026)
+The decision above is unchanged. This records what is built, as checked on 11 and 12 December.
+
+| Box | Layer | Status | Evidence / note |
+|---|---|---|---|
+| App Engine webhook, air | Speed | Built, deployed | Old version live |
+| Webhook routing ocean | Speed | Code ready, not deployed | `gcloud app deploy` blocked (billing delinquent) |
+| Pub/Sub `air-events`, `ocean-events` | Speed | Built | Terraform, folder 06 |
+| BigQuery subscriptions | Speed | Built, writes blocked | "Streaming insert is not allowed in free tier"; `air_events_raw` has 905 rows, newest 2026-12-03 18:08:53 UTC; `ocean_events_raw` 0 rows |
+| Dead-letter topic and policy | Speed | Built, verified | Test message landed after 5 attempts with the error attached |
+| Ops view `freight.ops_events` | Speed | Built, verified | 214 SHP05 air events after dedupe (221 raw) |
+| Backlog alert and dashboard | Speed | Built, corrected | Watches `air-events-to-bigquery`; does not fire on dead-lettered writes |
+| Procurement alert | Speed | View built, notification not built | `procurement_air_delays`: 1 row |
+| Rate, schedule and booking files | Batch | Built, October only in bucket | November schedules generated locally and in BigQuery; upload blocked |
+| Scheduled BigQuery SQL | Batch | Not scheduled | Billing-blocked; SQL run by hand |
+| `schedules_full`, `shipment_on_time` | Batch | Built | Oct + Nov schedules; 24-hour rule; all 190 SHP05 bookings scored |
+| Exec view `exec_on_time_by_lane` | Batch | Built | Per trade lane: 2 meet target, 3 miss. Savings view not built |
+| Kafka and GKE | Crossed out | Cluster, node pool, registry still exist | 0 compute instances; deletion blocked (billing 403) |
+| Dataflow | Crossed out | Stopped | Jobs drained; subscription `air-events-dataflow` still to destroy |
+| Dataproc | Crossed out | Removed | Cluster deleted |
+
+Two points about the evidence above:
+- The lane evidence in Context is by route and comes from `docs/metrics.md`. The Exec view groups routes into trade lanes, so the figures differ, but the same lanes miss.
+- Tables and views created in `freight` since 11 December expire on about 5 February 2027 (extended on 12 December with `bq update --expiration`; sandbox allows under 60 days) (confirmed with `bq show`) unless billing is restored. The 2-minute freshness target is not demonstrated on this path.
+

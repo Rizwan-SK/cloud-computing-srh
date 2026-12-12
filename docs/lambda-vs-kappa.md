@@ -42,3 +42,6 @@ long Kafka keeps its log, and that a replay job does not stop by itself, so it
 must be drained when it levels off. For that reason I would keep the raw
 archive in Cloud Storage as a backup and re-run the SQL on it with Spark only
 if the log no longer holds the history I need.
+
+## Update 12 Dec 2026
+I now keep ADR 001 (lightweight Lambda), not Kappa. Kappa's replayable log needs Kafka or an always-on stream job, which the $50 budget cannot carry. The archive's newest event is 2026-12-03 18:40 UTC (confirmed in session 9), which explains the 3 to 4 December gap between the two paths. The newest row in `air_events_raw` is 2026-12-03 18:08:53 UTC; these are two different sources, not a conflict.

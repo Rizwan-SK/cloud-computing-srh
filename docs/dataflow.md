@@ -40,3 +40,6 @@ only seconds behind. I would shrink the window to 1 minute, or add early
 triggers so partial counts are emitted every 30 to 60 seconds. For my launch
 customer, a late departure count is exactly what someone needs to see before
 a line stops.
+
+## Update 12 Dec 2026
+Dataflow streaming was dropped in ADR 001. A BigQuery subscription does the raw load without pipeline code. The `freight-live` and `freight-replay` jobs are drained. The subscription `air-events-dataflow` still exists and is to be destroyed (alert and dashboard now watch `air-events-to-bigquery`).
