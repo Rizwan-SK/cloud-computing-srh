@@ -117,7 +117,7 @@ Full diagram: `docs/platform-v2.md`. A single set of regional, serverless servic
 First: isolation, environments, deletion, monitoring, Vertex. Later: API, region drill, benchmark display. Push back: region-loss RTO against the 99.5% allowance, small-lane benchmarks, deletion of anonymous aggregates, and the cost-split rule (ADR 009).
 
 ## 5.5 Migration and proof of concept
-Migration (`docs/migration-plan.md`) copies, verifies, switches, waits and only then deletes, with SHP05's on-time rates as the parity check. Proof of concept: `sql/poc_benchmark.sql` runs the benchmark suppression rule on today's data. With 4 shippers every lane is suppressed, which is the correct result.
+Migration (`docs/migration-plan.md`) copies, verifies, switches, waits and only then deletes, with SHP05's on-time rates as the parity check. Proof of concept: `sql/poc_benchmark.sql` runs the benchmark suppression rule on today's bookings. Of 42 lane-and-carrier rows, 2 are shown (Transatlantic, carriers NWL and ORS) and 40 are suppressed, each for a stated reason: fewer than 5 shippers, fewer than 30 shipments, or one shipper above 50% of the shipments.
 
 ## 5.6 Limits of this section
 Prices and SLAs are unverified estimates. The failover time is a target, not a measurement. Nothing in the redesign is built apart from the proof of concept.

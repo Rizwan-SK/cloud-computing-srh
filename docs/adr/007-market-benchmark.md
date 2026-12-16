@@ -12,10 +12,10 @@ Each shipper may compare its carriers with the average across all shippers on th
   - no single shipper contributes more than **50%** of the shipments.
   Otherwise the row shows `SUPPRESSED` with no number.
 - Shippers see their own rate next to the public value through their authorized view.
-- Proof of concept: `sql/poc_benchmark.sql`, run on today's data (4 shippers), which should suppress every row.
+- Proof of concept: `sql/poc_benchmark.sql`, run on today's bookings: of 42 lane-and-carrier rows, 2 are shown (Transatlantic NWL and ORS) and 40 are suppressed, by the shipper count, the 30-shipment minimum or the 50% dominance rule.
 
 ## Consequences
-- With 4 shippers today, nothing can be shown. The feature goes live as shippers onboard; early on many lanes will show "not enough data".
+- With the shippers we have today, only 2 of 42 rows can be shown. The feature goes live as shippers onboard; early on many lanes will show "not enough data".
 - Differencing risk: a published average that changes when one shipper joins or leaves could be traced. The 5-shipper and 50% rules reduce this; a future step is to hold the figure steady for 30 days after membership changes.
 
 ## Alternatives rejected
